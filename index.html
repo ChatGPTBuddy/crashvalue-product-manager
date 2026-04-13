@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CrashValue — AI Product Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-card: #1a1a28;
+      --bg-card-hover: #222235;
+      --bg-input: #15151f;
+      --border: #2a2a3d;
+      --border-active: #4f46e5;
+      --text-primary: #f0f0f5;
+      --text-secondary: #8888a0;
+      --text-muted: #55556a;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --accent-green: #22c55e;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+      --gradient-primary: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7);
+      --gradient-glass: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(168, 85, 247, 0.04));
+      --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-xs: 6px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Ambient background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 20%, rgba(99, 102, 241, 0.06) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 80%, rgba(168, 85, 247, 0.04) 0%, transparent 50%);
+      z-index: -1;
+      animation: ambientShift 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientShift {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(-5%, 3%) rotate(2deg); }
+    }
+
+    /* ── Layout ── */
+    .app-container {
+      display: grid;
+      grid-template-columns: 280px 1fr 360px;
+      grid-template-rows: 64px 1fr;
+      gap: 0;
+      height: 100vh;
+    }
+
+    /* ── Top Bar ── */
+    .top-bar {
+      grid-column: 1 / -1;
+      background: rgba(18, 18, 26, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 20px;
+      z-index: 10;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .logo span { color: var(--accent); }
+
+    .top-bar-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+      background: rgba(34, 197, 94, 0.1);
+      color: var(--accent-green);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-section {
+      margin-bottom: 16px;
+    }
+
+    .sidebar-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      padding: 0 12px;
+      margin-bottom: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-color: rgba(99, 102, 241, 0.2);
+    }
+
+    .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+    .nav-item .badge-count {
+      margin-left: auto;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 10px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    .nav-item .badge-count.amber {
+      background: var(--accent-amber);
+      color: #000;
+    }
+
+    /* ── Main Content ── */
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Chat View ── */
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-track { background: transparent; }
+    .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .message {
+      display: flex;
+      gap: 12px;
+      max-width: 85%;
+      animation: messageIn 0.3s ease-out;
+    }
+
+    @keyframes messageIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .message-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .message.ai .message-avatar {
+      background: var(--gradient-primary);
+    }
+
+    .message.user .message-avatar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    .message-content {
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.7;
+    }
+
+    .message.ai .message-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+    }
+
+    .message.user .message-content {
+      background: var(--accent);
+      color: #fff;
+      border-top-right-radius: 4px;
+    }
+
+    .message-content p { margin-bottom: 8px; }
+    .message-content p:last-child { margin-bottom: 0; }
+    .message-content strong { color: #fff; font-weight: 600; }
+    .message.ai .message-content strong { color: var(--accent); }
+
+    .message-content ul {
+      margin: 8px 0;
+      padding-left: 18px;
+    }
+
+    .message-content li {
+      margin-bottom: 4px;
+      color: var(--text-secondary);
+    }
+
+    .message.user .message-content li { color: rgba(255,255,255,0.85); }
+
+    .message-time {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      padding: 0 4px;
+    }
+
+    .message.user .message-time { text-align: right; }
+
+    /* Story cards in chat */
+    .story-card-inline {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin: 10px 0;
+      position: relative;
+    }
+
+    .story-card-inline::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 3px 0 0 3px;
+    }
+
+    .story-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .story-title-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .story-body {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .story-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .story-btn {
+      padding: 5px 12px;
+      border-radius: var(--radius-xs);
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .story-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
+    }
+
+    .story-btn.approve {
+      background: rgba(34, 197, 94, 0.1);
+      border-color: rgba(34, 197, 94, 0.3);
+      color: var(--accent-green);
+    }
+
+    .story-btn.approve:hover {
+      background: rgba(34, 197, 94, 0.2);
+    }
+
+    /* ── Typing indicator ── */
+    .typing-indicator {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 0 32px;
+      margin-bottom: 8px;
+    }
+
+    .typing-indicator.active { display: flex; }
+
+    .typing-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      animation: typingBounce 1.4s ease-in-out infinite;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typingBounce {
+      0%, 100% { transform: translateY(0); opacity: 0.4; }
+      50% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .typing-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ── Chat Input ── */
+    .chat-input-area {
+      padding: 16px 32px 24px;
+      border-top: 1px solid var(--border);
+      background: rgba(18, 18, 26, 0.5);
+      backdrop-filter: blur(10px);
+    }
+
+    .chat-input-wrapper {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 8px 8px 18px;
+      transition: border-color 0.2s;
+    }
+
+    .chat-input-wrapper:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .chat-input-wrapper textarea {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+      max-height: 120px;
+      padding: 6px 0;
+    }
+
+    .chat-input-wrapper textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--gradient-primary);
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s, opacity 0.2s;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover { transform: scale(1.05); }
+    .send-btn:active { transform: scale(0.95); }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .input-hints {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+      padding: 0 4px;
+    }
+
+    .input-hint {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .input-hint kbd {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 9px;
+    }
+
+    /* ── Right Panel ── */
+    .right-panel {
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      flex: 1;
+    }
+
+    .panel-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .panel-tab:hover { color: var(--text-secondary); }
+
+    .panel-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .panel-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .panel-content::-webkit-scrollbar { width: 4px; }
+    .panel-content::-webkit-scrollbar-track { background: transparent; }
+    .panel-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* ── Story Cards (panel) ── */
+    .story-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 10px;
+      transition: all 0.2s;
+      cursor: default;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .story-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+    }
+
+    .story-card.priority-must::before { background: var(--accent-red); }
+    .story-card.priority-should::before { background: var(--accent-amber); }
+    .story-card.priority-could::before { background: var(--accent-green); }
+    .story-card.priority-draft::before { background: var(--text-muted); }
+
+    .story-card:hover {
+      border-color: var(--border-active);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .story-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .story-id {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .story-status {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .status-draft {
+      background: rgba(85, 85, 106, 0.2);
+      color: var(--text-muted);
+    }
+
+    .status-review {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-amber);
+    }
+
+    .status-approved {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--accent-green);
+    }
+
+    .status-rejected {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--accent-red);
+    }
+
+    .story-card .story-title-text {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .story-card .story-body {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    .story-criteria {
+      margin: 8px 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .story-criteria li {
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding: 2px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .story-criteria li::before {
+      content: '✓';
+      color: var(--accent-green);
+      font-weight: 700;
+      font-size: 10px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .story-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .meta-tag {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--bg-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    /* ── Decision Cards ── */
+    .decision-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .decision-card-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--gradient-glass);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .decision-number {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      color: #000;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .decision-number.decided {
+      background: var(--accent-green);
+    }
+
+    .decision-card-title {
+      font-size: 12px;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .decision-card-body {
+      padding: 14px 16px;
+    }
+
+    .decision-card-body p {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ── MVP Scope View ── */
+    .scope-section {
+      margin-bottom: 20px;
+    }
+
+    .scope-header {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scope-count {
+      font-size: 10px;
+      background: var(--bg-card);
+      padding: 1px 7px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    /* ── Stats Cards ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ── Empty State ── */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.6;
+    }
+
+    .empty-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .empty-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 260px;
+    }
+
+    /* ── Quick Prompts ── */
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 16px 32px;
+    }
+
+    .quick-prompt {
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quick-prompt:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    /* ── Welcome Screen ── */
+    .welcome-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .welcome-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(99, 102, 241, 0.3);
+    }
+
+    .welcome-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .welcome-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 480px;
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .welcome-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 640px;
+      width: 100%;
+      margin-bottom: 32px;
+    }
+
+    .welcome-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .welcome-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .welcome-card .wc-icon { font-size: 28px; margin-bottom: 10px; }
+    .welcome-card .wc-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .welcome-card .wc-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+    /* ── Config Modal ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 460px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+
+    .modal-body { padding: 24px; }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .form-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 8px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover { background: var(--bg-card); }
+
+    .btn-primary {
+      background: var(--gradient-primary);
+      border: none;
+      color: #fff;
+    }
+
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* ── View switching ── */
+    .view { display: none; }
+    .view.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ── Responsive ── */
+    @media (max-width: 1024px) {
+      .app-container {
+        grid-template-columns: 1fr;
+      }
+      .sidebar, .right-panel { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════ CONFIG MODAL ═══════ -->
+  <div class="modal-overlay" id="configModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ API Configuratie</h2>
+        <button class="modal-close" onclick="closeConfig()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Gemini API Key</label>
+          <input type="password" class="form-input" id="apiKeyInput" placeholder="AIzaSy...">
+          <p class="form-hint">Verkrijg een gratis API key via <a href="https://aistudio.google.com/apikey" target="_blank" style="color: var(--accent);">Google AI Studio</a></p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Project Naam</label>
+          <input type="text" class="form-input" id="projectNameInput" placeholder="CrashValue / UnfallAuto.ai" value="CrashValue.ai">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Project Context (voor de AI)</label>
+          <textarea class="form-input" id="projectContextInput" rows="4" placeholder="Beschrijf je project zodat de AI context heeft...">CrashValue.ai / UnfallAuto.ai is een AI-gestuurd platform voor de geautomatiseerde taxatie van schadeauto's. Gebruikers uploaden foto's van voertuigschade en ontvangen een AI-schaderapport met reparatiekosten en marktwaardebepaling. Het platform richt zich op de Duitse markt voor schadevoertuig-handel (dealers, opkopers). Huidige status: werkend demo-platform met AI-schadeanalyse, dashboard, veilingen, marktoverzicht, CSV-import. Nu in fase richting productie-MVP.</textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeConfig()">Annuleren</button>
+        <button class="btn btn-primary" onclick="saveConfig()">Opslaan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ APP ═══════ -->
+  <div class="app-container">
+
+    <!-- ── Top Bar ── -->
+    <div class="top-bar">
+      <div class="logo">
+        <div class="logo-icon">🚀</div>
+        AI <span>Product Manager</span>
+      </div>
+      <div class="top-bar-center">
+        <div class="status-pill">
+          <div class="status-dot"></div>
+          AI Actief
+        </div>
+      </div>
+      <div class="user-badge" style="cursor: pointer;" onclick="openConfig()">
+        <div class="user-avatar">F</div>
+        Ferry (CEO)
+        <span style="font-size: 10px; color: var(--text-muted);">⚙️</span>
+      </div>
+    </div>
+
+    <!-- ── Sidebar ── -->
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Werkruimte</div>
+        <div class="nav-item active" data-view="chat" onclick="switchView('chat')">
+          <span class="icon">💬</span> AI Chat
+        </div>
+        <div class="nav-item" data-view="stories" onclick="switchView('stories')">
+          <span class="icon">📋</span> User Stories
+          <span class="badge-count" id="storiesCount">0</span>
+        </div>
+        <div class="nav-item" data-view="decisions" onclick="switchView('decisions')">
+          <span class="icon">🗳️</span> Beslissingen
+          <span class="badge-count amber" id="decisionsCount">7</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">MVP scope</div>
+        <div class="nav-item" data-view="scope" onclick="switchView('scope')">
+          <span class="icon">🎯</span> Scope Board
+        </div>
+        <div class="nav-item" onclick="exportMVP()">
+          <span class="icon">📄</span> Export Document
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Statistieken</div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="statApproved">0</div>
+            <div class="stat-label">Goedgekeurd</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statPending">0</div>
+            <div class="stat-label">In Review</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statDecided">0</div>
+            <div class="stat-label">Besloten</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statOpen">7</div>
+            <div class="stat-label">Open</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Main Content ── -->
+    <div class="main-content">
+
+      <!-- Chat View -->
+      <div class="view active" id="view-chat">
+        <div class="chat-container">
+          <div class="welcome-screen" id="welcomeScreen">
+            <div class="welcome-icon">🤖</div>
+            <h1 class="welcome-title">Hallo Ferry 👋</h1>
+            <p class="welcome-subtitle">
+              Ik ben je AI Product Manager. Vertel me je ideeën, vragen en wensen voor CrashValue.ai — 
+              ik vertaal alles naar concrete user stories en help je de MVP helder te krijgen.
+            </p>
+            <div class="welcome-cards">
+              <div class="welcome-card" onclick="usePrompt('idea')">
+                <div class="wc-icon">💡</div>
+                <div class="wc-title">Idee delen</div>
+                <div class="wc-desc">Deel een nieuw idee of feature-wens</div>
+              </div>
+              <div class="welcome-card" onclick="usePrompt('question')">
+                <div class="wc-icon">❓</div>
+                <div class="wc-title">Vraag stellen</div>
+                <div class="wc-desc">Stel een vraag over het platform</div>
+              </div>
+              <div class="welcome-card" onclick="usePrompt('priority')">
+                <div class="wc-icon">📊</div>
+                <div class="wc-title">Prioriteiten</div>
+                <div class="wc-desc">Bespreek wat het belangrijkst is</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chatMessages" style="display: none;"></div>
+
+          <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="typing-label">AI Product Manager denkt na...</span>
+          </div>
+
+          <div class="quick-prompts" id="quickPrompts" style="display: none;">
+            <div class="quick-prompt" onclick="usePrompt('mvp')">🎯 Wat moet in de MVP?</div>
+            <div class="quick-prompt" onclick="usePrompt('users')">👥 Wie zijn de gebruikers?</div>
+            <div class="quick-prompt" onclick="usePrompt('money')">💰 Hoe verdienen we geld?</div>
+            <div class="quick-prompt" onclick="usePrompt('competition')">⚔️ Wat doen concurrenten?</div>
+            <div class="quick-prompt" onclick="usePrompt('risk')">⚠️ Wat zijn de risico's?</div>
+          </div>
+
+          <div class="chat-input-area">
+            <div class="chat-input-wrapper">
+              <textarea id="chatInput" placeholder="Vertel me je ideeën, vragen of wensen..." rows="1" 
+                oninput="autoResize(this)" onkeydown="handleKeydown(event)"></textarea>
+              <button class="send-btn" onclick="sendMessage()" id="sendBtn">→</button>
+            </div>
+            <div class="input-hints">
+              <span class="input-hint"><kbd>Enter</kbd> versturen</span>
+              <span class="input-hint"><kbd>Shift+Enter</kbd> nieuwe regel</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stories View -->
+      <div class="view" id="view-stories">
+        <div style="padding: 24px 32px; flex: 1; overflow-y: auto;">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">📋 User Stories</h2>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">
+            Alle gegenereerde stories uit je gesprekken met de AI.
+          </p>
+          <div id="storiesList"></div>
+        </div>
+      </div>
+
+      <!-- Decisions View -->
+      <div class="view" id="view-decisions">
+        <div style="padding: 24px 32px; flex: 1; overflow-y: auto;">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">🗳️ Strategische Beslissingen</h2>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">
+            Bespreek deze beslissingen met de AI om tot een keuze te komen.
+          </p>
+          <div id="decisionsList"></div>
+        </div>
+      </div>
+
+      <!-- Scope View -->
+      <div class="view" id="view-scope">
+        <div style="padding: 24px 32px; flex: 1; overflow-y: auto;">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">🎯 MVP Scope Board</h2>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">
+            Overzicht van goedgekeurde stories die in de MVP komen.
+          </p>
+          <div id="scopeBoard"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Right Panel ── -->
+    <div class="right-panel">
+      <div class="panel-header">
+        <span class="panel-title">📌 Context & Stories</span>
+      </div>
+      <div class="panel-tabs">
+        <div class="panel-tab active" onclick="switchPanelTab('recent')">Recent</div>
+        <div class="panel-tab" onclick="switchPanelTab('approved')">Goedgekeurd</div>
+        <div class="panel-tab" onclick="switchPanelTab('all')">Alles</div>
+      </div>
+      <div class="panel-content" id="panelContent">
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <div class="empty-title">Nog geen stories</div>
+          <div class="empty-desc">Start een gesprek met de AI en stories verschijnen hier automatisch.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+
+const state = {
+  apiKey: localStorage.getItem('pm_api_key') || '',
+  projectName: localStorage.getItem('pm_project_name') || 'CrashValue.ai',
+  projectContext: localStorage.getItem('pm_project_context') || '',
+  messages: JSON.parse(localStorage.getItem('pm_messages') || '[]'),
+  stories: JSON.parse(localStorage.getItem('pm_stories') || '[]'),
+  decisions: JSON.parse(localStorage.getItem('pm_decisions') || '[]'),
+  conversationHistory: [],
+};
+
+// Initialize decisions if empty
+if (state.decisions.length === 0) {
+  state.decisions = [
+    { id: 1, title: 'Productfocus', question: 'Wat is de kern van het platform? Schade-analysetool, AI-biedplatform, of volledig platform?', status: 'open', answer: '' },
+    { id: 2, title: 'AI-architectuur', question: 'Hoe diep gaat de intelligentie? Rule-based, hybrid, of full ML?', status: 'open', answer: '' },
+    { id: 3, title: 'Doelgroep', question: 'Wie is de primaire gebruiker? Solo-opkopers, dealers, of verzekeringsmaatschappijen?', status: 'open', answer: '' },
+    { id: 4, title: 'Verdienmodel', question: 'Hoe verdient het platform geld? Abonnementen, per-analyse, of commissie?', status: 'open', answer: '' },
+    { id: 5, title: 'Data-strategie', question: 'Welke databronnen zijn beschikbaar? Historische veilingdata, schadecalculaties, marktprijzen?', status: 'open', answer: '' },
+    { id: 6, title: 'Marktpositionering', question: 'Hoe positioneren we ons t.o.v. DAT FastTrack AI en andere concurrenten?', status: 'open', answer: '' },
+    { id: 7, title: 'Go-to-market', question: 'Wat is de launchstrategie? Beta met geselecteerde dealers, open launch, of partnerships?', status: 'open', answer: '' },
+  ];
+  saveState();
+}
+
+function saveState() {
+  localStorage.setItem('pm_api_key', state.apiKey);
+  localStorage.setItem('pm_project_name', state.projectName);
+  localStorage.setItem('pm_project_context', state.projectContext);
+  localStorage.setItem('pm_messages', JSON.stringify(state.messages));
+  localStorage.setItem('pm_stories', JSON.stringify(state.stories));
+  localStorage.setItem('pm_decisions', JSON.stringify(state.decisions));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════════════
+
+function openConfig() {
+  document.getElementById('apiKeyInput').value = state.apiKey;
+  document.getElementById('projectNameInput').value = state.projectName;
+  document.getElementById('projectContextInput').value = state.projectContext;
+  document.getElementById('configModal').classList.add('active');
+}
+
+function closeConfig() {
+  document.getElementById('configModal').classList.remove('active');
+}
+
+function saveConfig() {
+  state.apiKey = document.getElementById('apiKeyInput').value.trim();
+  state.projectName = document.getElementById('projectNameInput').value.trim();
+  state.projectContext = document.getElementById('projectContextInput').value.trim();
+  saveState();
+  closeConfig();
+}
+
+// Show config on first load if no API key
+if (!state.apiKey) {
+  setTimeout(() => openConfig(), 500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+
+function switchView(viewName) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + viewName)?.classList.add('active');
+  document.querySelector(`.nav-item[data-view="${viewName}"]`)?.classList.add('active');
+
+  if (viewName === 'stories') renderStories();
+  if (viewName === 'decisions') renderDecisions();
+  if (viewName === 'scope') renderScope();
+}
+
+function switchPanelTab(tab) {
+  document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  renderPanel(tab);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CHAT
+// ═══════════════════════════════════════════════════════════════
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function usePrompt(type) {
+  const prompts = {
+    idea: 'Ik heb een idee voor het platform: ',
+    question: 'Ik heb een vraag over ',
+    priority: 'Ik wil het hebben over wat het belangrijkst is voor de MVP',
+    mvp: 'Wat moet er absoluut in de MVP zitten om te kunnen lanceren?',
+    users: 'Wie zijn precies onze doelgroep-gebruikers en wat willen zij?',
+    money: 'Hoe gaan we geld verdienen met dit platform?',
+    competition: 'Wat doen concurrenten zoals DAT FastTrack AI anders dan wij?',
+    risk: 'Wat zijn de grootste risico\'s voor dit project?',
+  };
+  const input = document.getElementById('chatInput');
+  input.value = prompts[type] || '';
+  input.focus();
+  autoResize(input);
+
+  // Hide welcome screen
+  document.getElementById('welcomeScreen').style.display = 'none';
+  document.getElementById('chatMessages').style.display = 'flex';
+  document.getElementById('quickPrompts').style.display = 'flex';
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  if (!state.apiKey) {
+    openConfig();
+    return;
+  }
+
+  // Hide welcome, show chat
+  document.getElementById('welcomeScreen').style.display = 'none';
+  document.getElementById('chatMessages').style.display = 'flex';
+  document.getElementById('quickPrompts').style.display = 'flex';
+
+  // Add user message
+  addMessage('user', text);
+  input.value = '';
+  autoResize(input);
+
+  // Show typing
+  document.getElementById('typingIndicator').classList.add('active');
+  document.getElementById('sendBtn').disabled = true;
+
+  try {
+    const response = await callGemini(text);
+    document.getElementById('typingIndicator').classList.remove('active');
+    
+    // Parse response for stories
+    const { cleanText, stories } = parseAIResponse(response);
+    
+    addMessage('ai', cleanText, stories);
+    
+    // Add stories to state
+    if (stories.length > 0) {
+      state.stories.push(...stories);
+      saveState();
+      updateStats();
+      renderPanel('recent');
+    }
+  } catch (err) {
+    document.getElementById('typingIndicator').classList.remove('active');
+    addMessage('ai', `⚠️ Er ging iets mis: ${err.message}. Controleer je API key via het ⚙️ icoon.`);
+  }
+
+  document.getElementById('sendBtn').disabled = false;
+  scrollToBottom();
+}
+
+function addMessage(role, text, stories = []) {
+  const msg = {
+    id: Date.now(),
+    role,
+    text,
+    stories,
+    time: new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })
+  };
+  state.messages.push(msg);
+  saveState();
+  renderMessage(msg);
+}
+
+function renderMessage(msg) {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `message ${msg.role}`;
+  
+  let storyHTML = '';
+  if (msg.stories && msg.stories.length > 0) {
+    storyHTML = msg.stories.map(s => `
+      <div class="story-card-inline">
+        <div class="story-label">📋 User Story #${s.id}</div>
+        <div class="story-title-text">${s.title}</div>
+        <div class="story-body">${s.body}</div>
+        ${s.criteria ? `<div style="margin-top: 6px; font-size: 11px; color: var(--text-muted);">
+          <strong style="color: var(--accent);">Acceptatiecriteria:</strong><br>
+          ${s.criteria.map(c => `✓ ${c}`).join('<br>')}
+        </div>` : ''}
+        <div class="story-actions">
+          <button class="story-btn approve" onclick="approveStory('${s.id}')">✓ Goedkeuren</button>
+          <button class="story-btn" onclick="rejectStory('${s.id}')">✗ Afwijzen</button>
+          <button class="story-btn" onclick="discussStory('${s.id}')">💬 Bespreken</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  div.innerHTML = `
+    <div class="message-avatar">${msg.role === 'ai' ? '🤖' : '👤'}</div>
+    <div>
+      <div class="message-content">${formatText(msg.text)}${storyHTML}</div>
+      <div class="message-time">${msg.time}</div>
+    </div>
+  `;
+  
+  container.appendChild(div);
+  scrollToBottom();
+}
+
+function formatText(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>')
+    .replace(/- (.*?)(?=\n|$)/g, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+}
+
+function scrollToBottom() {
+  const el = document.getElementById('chatMessages');
+  setTimeout(() => { el.scrollTop = el.scrollHeight; }, 50);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GEMINI API
+// ═══════════════════════════════════════════════════════════════
+
+const SYSTEM_PROMPT = `Je bent een AI Product Manager voor het project "{PROJECT_NAME}".
+
+CONTEXT OVER HET PROJECT:
+{PROJECT_CONTEXT}
+
+JE ROL:
+Je bent de brug tussen de CEO (Ferry, de opdrachtgever/ondernemer) en het development team. Je belangrijkste taak is om ongestructureerde input van Ferry om te zetten in duidelijke, actiegerichte deliverables.
+
+GEDRAGSREGELS:
+1. Spreek altijd Nederlands, informeel maar professioneel (je/jij)
+2. Stel ALTIJD doorvragen als iets vaag of onduidelijk is — accepteer nooit aannames
+3. Denk mee als strategisch adviseur — geef je eigen mening als dat helpt
+4. Wees eerlijk als iets niet realistisch is of te complex voor een MVP
+5. Focus op WAT het product moet doen, niet HOE het technisch werkt
+6. Dwing concrete keuzes af — "dat bepalen we later" is NIET acceptabel
+
+WANNEER JE USER STORIES GENEREERT:
+Als uit het gesprek een concrete functionaliteit naar voren komt, genereer dan een user story in dit EXACTE formaat:
+
+[STORY_START]
+TITLE: <korte titel>
+BODY: Als <gebruiker> wil ik <actie> zodat <waarde>
+CRITERIA: <criterium 1> | <criterium 2> | <criterium 3>
+PRIORITY: must|should|could
+[STORY_END]
+
+REGELS VOOR STORIES:
+- Genereer ALLEEN stories als er een concrete feature is besproken
+- Niet elke reactie hoeft een story te bevatten
+- Stories moeten specifiek genoeg zijn om te bouwen
+- Voeg altijd 2-4 acceptatiecriteria toe
+- Gebruik de MoSCoW prioritering: must (kern MVP), should (belangrijk), could (nice to have)
+
+STRATEGISCHE THEMA'S OM TE BESPREKEN:
+- Productfocus (schadeanalyse vs. biedplatform vs. volledig)
+- Doelgroepbepaling (dealers, opkopers, verzekeraars)
+- Verdienmodel (abonnement, per-analyse, commissie)
+- Data-strategie (welke bronnen, beschikbaarheid)
+- Concurrentiepositie (vs. DAT FastTrack AI)
+- MVP scope (wat moet er minimaal in)
+- Go-to-market strategie
+
+Als Ferry een strategische beslissing neemt, confirmeer deze expliciet en sla op.`;
+
+async function callGemini(userMessage) {
+  // Build conversation history
+  state.conversationHistory.push({
+    role: 'user',
+    parts: [{ text: userMessage }]
+  });
+
+  const systemPrompt = SYSTEM_PROMPT
+    .replace('{PROJECT_NAME}', state.projectName)
+    .replace('{PROJECT_CONTEXT}', state.projectContext);
+
+  const payload = {
+    contents: state.conversationHistory,
+    systemInstruction: {
+      parts: [{ text: systemPrompt }]
+    },
+    generationConfig: {
+      temperature: 0.8,
+      topP: 0.95,
+      topK: 40,
+      maxOutputTokens: 2048,
+    }
+  };
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${state.apiKey}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }
+  );
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API fout (${res.status})`);
+  }
+
+  const data = await res.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Geen antwoord ontvangen.';
+
+  // Add to history
+  state.conversationHistory.push({
+    role: 'model',
+    parts: [{ text }]
+  });
+
+  // Keep history manageable (last 20 exchanges)
+  if (state.conversationHistory.length > 40) {
+    state.conversationHistory = state.conversationHistory.slice(-30);
+  }
+
+  return text;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PARSE AI RESPONSE
+// ═══════════════════════════════════════════════════════════════
+
+function parseAIResponse(text) {
+  const stories = [];
+  let cleanText = text;
+
+  const storyRegex = /\[STORY_START\]\s*\n?TITLE:\s*(.*?)\n\s*BODY:\s*(.*?)\n\s*CRITERIA:\s*(.*?)\n\s*PRIORITY:\s*(.*?)\n?\s*\[STORY_END\]/gs;
+  
+  let match;
+  while ((match = storyRegex.exec(text)) !== null) {
+    const storyId = 'S-' + String(state.stories.length + stories.length + 1).padStart(3, '0');
+    stories.push({
+      id: storyId,
+      title: match[1].trim(),
+      body: match[2].trim(),
+      criteria: match[3].split('|').map(c => c.trim()).filter(Boolean),
+      priority: match[4].trim().toLowerCase(),
+      status: 'review',
+      createdAt: new Date().toISOString(),
+    });
+
+    // Remove story block from display text
+    cleanText = cleanText.replace(match[0], '');
+  }
+
+  cleanText = cleanText.trim();
+  return { cleanText, stories };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STORY ACTIONS
+// ═══════════════════════════════════════════════════════════════
+
+function approveStory(id) {
+  const story = state.stories.find(s => s.id === id);
+  if (story) {
+    story.status = 'approved';
+    saveState();
+    updateStats();
+    renderPanel('recent');
+    // Visual feedback
+    const btn = event.target;
+    btn.textContent = '✓ Goedgekeurd!';
+    btn.style.background = 'rgba(34, 197, 94, 0.3)';
+  }
+}
+
+function rejectStory(id) {
+  const story = state.stories.find(s => s.id === id);
+  if (story) {
+    story.status = 'rejected';
+    saveState();
+    updateStats();
+    renderPanel('recent');
+    const btn = event.target;
+    btn.textContent = '✗ Afgewezen';
+    btn.style.background = 'rgba(239, 68, 68, 0.2)';
+  }
+}
+
+function discussStory(id) {
+  const story = state.stories.find(s => s.id === id);
+  if (story) {
+    switchView('chat');
+    const input = document.getElementById('chatInput');
+    input.value = `Ik wil het hebben over story ${id}: "${story.title}". `;
+    input.focus();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER FUNCTIONS
+// ═══════════════════════════════════════════════════════════════
+
+function renderPanel(filter = 'recent') {
+  const panel = document.getElementById('panelContent');
+  
+  let stories = [...state.stories];
+  if (filter === 'approved') stories = stories.filter(s => s.status === 'approved');
+  if (filter === 'recent') stories = stories.slice(-10).reverse();
+  if (filter === 'all') stories = stories.reverse();
+
+  if (stories.length === 0) {
+    panel.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">Nog geen stories</div>
+        <div class="empty-desc">Start een gesprek met de AI en stories verschijnen hier automatisch.</div>
+      </div>
+    `;
+    return;
+  }
+
+  panel.innerHTML = stories.map(s => `
+    <div class="story-card priority-${s.priority}">
+      <div class="story-header">
+        <span class="story-id">${s.id}</span>
+        <span class="story-status status-${s.status}">${s.status}</span>
+      </div>
+      <div class="story-title-text">${s.title}</div>
+      <div class="story-body">${s.body}</div>
+      ${s.criteria ? `<ul class="story-criteria">${s.criteria.map(c => `<li>${c}</li>`).join('')}</ul>` : ''}
+      <div class="story-meta">
+        <span class="meta-tag">${s.priority}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderStories() {
+  const container = document.getElementById('storiesList');
+  
+  if (state.stories.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">Nog geen stories</div>
+        <div class="empty-desc">Ga naar de AI Chat en deel je ideeën. De AI genereert automatisch user stories.</div>
+      </div>
+    `;
+    return;
+  }
+
+  const grouped = { must: [], should: [], could: [] };
+  state.stories.forEach(s => {
+    if (grouped[s.priority]) grouped[s.priority].push(s);
+  });
+
+  container.innerHTML = Object.entries(grouped).map(([priority, stories]) => {
+    if (stories.length === 0) return '';
+    const labels = { must: '🔴 Must Have', should: '🟡 Should Have', could: '🟢 Could Have' };
+    return `
+      <div class="scope-section">
+        <div class="scope-header">${labels[priority]} <span class="scope-count">${stories.length}</span></div>
+        ${stories.map(s => `
+          <div class="story-card priority-${s.priority}">
+            <div class="story-header">
+              <span class="story-id">${s.id}</span>
+              <span class="story-status status-${s.status}">${s.status}</span>
+            </div>
+            <div class="story-title-text">${s.title}</div>
+            <div class="story-body">${s.body}</div>
+            ${s.criteria ? `<ul class="story-criteria">${s.criteria.map(c => `<li>${c}</li>`).join('')}</ul>` : ''}
+            <div class="story-actions" style="margin-top: 10px;">
+              ${s.status === 'review' ? `
+                <button class="story-btn approve" onclick="approveStory('${s.id}')">✓ Goedkeuren</button>
+                <button class="story-btn" onclick="rejectStory('${s.id}')">✗ Afwijzen</button>
+              ` : ''}
+              <button class="story-btn" onclick="discussStory('${s.id}')">💬 Bespreken</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderDecisions() {
+  const container = document.getElementById('decisionsList');
+  container.innerHTML = state.decisions.map(d => `
+    <div class="decision-card">
+      <div class="decision-card-header">
+        <div class="decision-number ${d.status === 'decided' ? 'decided' : ''}">${d.id}</div>
+        <div class="decision-card-title">${d.title}</div>
+        <span class="story-status ${d.status === 'decided' ? 'status-approved' : 'status-review'}">${d.status === 'decided' ? 'Besloten' : 'Open'}</span>
+      </div>
+      <div class="decision-card-body">
+        <p style="margin-bottom: 10px;">${d.question}</p>
+        ${d.answer ? `<div style="background: var(--accent-glow); border: 1px solid rgba(99,102,241,0.2); border-radius: 6px; padding: 10px 12px; margin-top: 8px;">
+          <div style="font-size: 9px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;">Beslissing</div>
+          <p style="font-size: 12px; color: var(--text-primary);">${d.answer}</p>
+        </div>` : `
+          <button class="story-btn" onclick="discussDecision(${d.id})" style="margin-top: 4px;">💬 Bespreken met AI</button>
+        `}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderScope() {
+  const container = document.getElementById('scopeBoard');
+  const approved = state.stories.filter(s => s.status === 'approved');
+  
+  if (approved.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🎯</div>
+        <div class="empty-title">MVP scope is nog leeg</div>
+        <div class="empty-desc">Keur stories goed in de chat of het stories-overzicht om ze aan de MVP scope toe te voegen.</div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px;">
+      <div style="font-size: 14px; font-weight: 700; margin-bottom: 8px;">✅ Goedgekeurde MVP Stories (${approved.length})</div>
+      <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">
+        Deze stories zijn goedgekeurd en vormen de scope van de MVP. De developer kan hiermee aan de slag.
+      </p>
+      ${approved.map(s => `
+        <div class="story-card priority-${s.priority}" style="margin-bottom: 8px;">
+          <div class="story-header">
+            <span class="story-id">${s.id}</span>
+            <span class="meta-tag">${s.priority}</span>
+          </div>
+          <div class="story-title-text">${s.title}</div>
+          <div class="story-body">${s.body}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function discussDecision(id) {
+  const decision = state.decisions.find(d => d.id === id);
+  if (decision) {
+    switchView('chat');
+    const input = document.getElementById('chatInput');
+    input.value = `Ik wil beslissing ${id} bespreken: "${decision.title}" — ${decision.question}`;
+    input.focus();
+    
+    // Hide welcome if visible
+    document.getElementById('welcomeScreen').style.display = 'none';
+    document.getElementById('chatMessages').style.display = 'flex';
+    document.getElementById('quickPrompts').style.display = 'flex';
+  }
+}
+
+function updateStats() {
+  const approved = state.stories.filter(s => s.status === 'approved').length;
+  const pending = state.stories.filter(s => s.status === 'review').length;
+  const decided = state.decisions.filter(d => d.status === 'decided').length;
+  const open = state.decisions.filter(d => d.status === 'open').length;
+
+  document.getElementById('statApproved').textContent = approved;
+  document.getElementById('statPending').textContent = pending;
+  document.getElementById('statDecided').textContent = decided;
+  document.getElementById('statOpen').textContent = open;
+  document.getElementById('storiesCount').textContent = state.stories.length;
+  document.getElementById('decisionsCount').textContent = open;
+}
+
+function exportMVP() {
+  const approved = state.stories.filter(s => s.status === 'approved');
+  const decided = state.decisions.filter(d => d.status === 'decided');
+  
+  let doc = `# MVP Scope — ${state.projectName}\n`;
+  doc += `Gegenereerd: ${new Date().toLocaleDateString('nl-NL')}\n\n`;
+  doc += `## Goedgekeurde User Stories (${approved.length})\n\n`;
+  
+  approved.forEach(s => {
+    doc += `### ${s.id}: ${s.title}\n`;
+    doc += `${s.body}\n`;
+    doc += `**Prioriteit:** ${s.priority}\n`;
+    if (s.criteria) {
+      doc += `**Acceptatiecriteria:**\n`;
+      s.criteria.forEach(c => { doc += `- ${c}\n`; });
+    }
+    doc += `\n`;
+  });
+
+  doc += `## Strategische Beslissingen (${decided.length}/${state.decisions.length})\n\n`;
+  state.decisions.forEach(d => {
+    doc += `### ${d.id}. ${d.title}\n`;
+    doc += `**Vraag:** ${d.question}\n`;
+    doc += `**Status:** ${d.status === 'decided' ? '✅ Besloten' : '⏳ Open'}\n`;
+    if (d.answer) doc += `**Beslissing:** ${d.answer}\n`;
+    doc += `\n`;
+  });
+
+  // Download
+  const blob = new Blob([doc], { type: 'text/markdown' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `mvp-scope-${state.projectName.toLowerCase().replace(/[^a-z0-9]/g, '-')}.md`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+
+function init() {
+  // Restore chat messages
+  if (state.messages.length > 0) {
+    document.getElementById('welcomeScreen').style.display = 'none';
+    document.getElementById('chatMessages').style.display = 'flex';
+    document.getElementById('quickPrompts').style.display = 'flex';
+    
+    state.messages.forEach(msg => renderMessage(msg));
+    
+    // Rebuild conversation history for API context
+    state.messages.forEach(msg => {
+      state.conversationHistory.push({
+        role: msg.role === 'ai' ? 'model' : 'user',
+        parts: [{ text: msg.text }]
+      });
+    });
+  }
+
+  updateStats();
+  renderPanel('recent');
+}
+
+init();
+</script>
+
+</body>
+</html>
